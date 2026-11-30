@@ -67,7 +67,7 @@ Each major version of this package loads one version of Voucherly.js, identified
 
 | `@voucherly/voucherly-js` | Voucherly.js |
 | --- | --- |
-| `2.x` | `https://js.voucherly.it/embed/v1/voucherly.js`; from 2.2.0, `https://js.voucherly.it/marketing/v1/voucherly-marketing.js` too |
+| `2.x` | `https://js.voucherly.it/embed/v1/voucherly.js`; from 2.1.0, `https://js.voucherly.it/marketing/v1/voucherly-marketing.js` too |
 
 Voucherly.js receives backward-compatible updates on the same path, without any change to your integration or to this package. An incompatible change ships on a new path (`/embed/v2/`) together with a new major of this package that loads it, and the previous path keeps working.
 

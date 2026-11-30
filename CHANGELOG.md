@@ -1,18 +1,8 @@
 # Changelog
 
-## 2.2.0
-
-The Voucherly Marketing plugin.
-
-- A second entry point, `@voucherly/voucherly-js/marketing`, with `loadVoucherlyMarketing()`: it injects `https://js.voucherly.it/marketing/v1/voucherly-marketing.js` once and resolves with the `VoucherlyMarketing` global.
-- Types for `VoucherlyMarketing.init(publishableKey, { pages, locale, user })` and its instance: `page`, `consent`, `identify`, `values`, `cart`, `cartOpened`, `checkoutStarted`, `track`, `context`, `sessionId`, `on` and `destroy`.
-- Types for the `voucherly:*` events on `window`, among them `voucherly:add-to-cart`, `voucherly:set-quantity`, `voucherly:apply-coupon` and `voucherly:remove-coupon`, which the site answers with `detail.resolve(result)`.
-- A Content Security Policy needs `js.voucherly.it` in `script-src` and `api.voucherly.it` in `connect-src`.
-- `loadVoucherly()` is unchanged.
-
 ## 2.1.0
 
-The Payment Component in its final shape, and instalment messages.
+The Payment Component in its final shape, instalment messages, and the Voucherly Marketing plugin.
 
 - `paymentGateways`, the same option on both components, says which gateways a component offers, each `"auto" | "never"` and `auto` by default: `wallets.applePay` and `wallets.googlePay`; `voucherlyCustoms.wallet` (personal credit), `voucherlyCustoms.prepaid` and, on the Payment Component only, `voucherlyCustoms.manual`, the merchant's manual methods such as cash at the counter. It replaces `wallets` of the Payment Component and `paymentMethods` of the Express Checkout Component.
 - On the Express Checkout Component, `auto` shows personal credit and prepaid quota only when they cover the whole remaining amount; `always` is gone, and a partial payment stays in the Payment Component.
@@ -24,6 +14,10 @@ The Payment Component in its final shape, and instalment messages.
 - The components start from the merchant's branding, and `appearance.variables` override it. `fontSize` sets the root size of the component and scales all of it.
 - Types for `Voucherly.paymentMessages({ publicKey, container, amount, currency })`, which shows the official message of each instalment gateway the merchant has active — PayPal Pay Later, Klarna, Scalapay — and returns `update({ amount })` and `destroy()`.
 - A Content Security Policy needs `api.voucherly.it` in `connect-src`, and the hosts of the providers the merchant uses: `*.paypal.com` and `*.paypalobjects.com` for PayPal, `js.klarna.com` in `script-src` and `https://*.klarna.com` in `frame-src` for Klarna, `cdn.scalapay.com` for Scalapay.
+- A second entry point, `@voucherly/voucherly-js/marketing`, with `loadVoucherlyMarketing()`: it injects `https://js.voucherly.it/marketing/v1/voucherly-marketing.js` once and resolves with the `VoucherlyMarketing` global. `loadVoucherly()` is unchanged.
+- Types for `VoucherlyMarketing.init(publishableKey, { pages, locale, user })` and its instance: `page`, `consent`, `identify`, `values`, `cart`, `cartOpened`, `checkoutStarted`, `track`, `context`, `sessionId`, `on` and `destroy`.
+- Types for the `voucherly:*` events on `window`, among them `voucherly:add-to-cart`, `voucherly:set-quantity`, `voucherly:apply-coupon` and `voucherly:remove-coupon`, which the site answers with `detail.resolve(result)`.
+- The Marketing plugin needs `js.voucherly.it` in `script-src` and `api.voucherly.it` in `connect-src` of a Content Security Policy.
 
 ## 2.0.1
 
