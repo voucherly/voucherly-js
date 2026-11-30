@@ -1,7 +1,7 @@
 {
   "name": "@voucherly/voucherly-js",
-  "version": "2.1.0",
-  "description": "Loader and TypeScript types for Voucherly.js, the library that renders Voucherly Components on your checkout page",
+  "version": "2.2.0",
+  "description": "Loader and TypeScript types for Voucherly.js, the library that renders Voucherly Components on your checkout page, and for the Voucherly Marketing plugin",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/cjs/index.js",
@@ -12,6 +12,11 @@
       "types": "./dist/esm/index.d.ts",
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js"
+    },
+    "./marketing": {
+      "types": "./dist/esm/marketing.d.ts",
+      "import": "./dist/esm/marketing.js",
+      "require": "./dist/cjs/marketing.js"
     },
     "./package.json": "./package.json"
   },

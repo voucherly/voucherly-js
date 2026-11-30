@@ -41,13 +41,33 @@ The same library is also available with a plain script tag, without this package
 <script src="https://js.voucherly.it/embed/v1/voucherly.js"></script>
 ```
 
+## Voucherly Marketing
+
+The same package loads the Voucherly Marketing plugin, which shows the popups of your funnels on your own site, from its second entry point:
+
+```js
+import { loadVoucherlyMarketing } from "@voucherly/voucherly-js/marketing";
+
+const VoucherlyMarketing = await loadVoucherlyMarketing();
+const marketing = VoucherlyMarketing.init("pk_live_…");
+
+marketing.cart({ lines: [{ product: "prod_…", quantity: 2, price: 850 }], coupons: [] });
+
+payButton.addEventListener("click", async () => {
+    await marketing.checkoutStarted();
+    goToPayment();
+});
+```
+
+`init()` never throws, and a second call returns the same instance. The plugin declares every page by itself; your site passes the whole cart at every change, and answers the `voucherly:add-to-cart`, `voucherly:set-quantity`, `voucherly:apply-coupon` and `voucherly:remove-coupon` events on `window` with `event.detail.resolve(result)`. A logged-in user is passed as `{ id, hash }`, where the hash is computed on your server: never put the identity secret of your site in the page. See the [Marketing plugin reference](https://docs.voucherly.it/en/guides/products/marketing/plugin/).
+
 ## Versioning
 
 Each major version of this package loads one version of Voucherly.js, identified by the version segment of its path. The two numbers are independent: the table is the mapping.
 
 | `@voucherly/voucherly-js` | Voucherly.js |
 | --- | --- |
-| `2.x` | `https://js.voucherly.it/embed/v1/voucherly.js` |
+| `2.x` | `https://js.voucherly.it/embed/v1/voucherly.js`; from 2.2.0, `https://js.voucherly.it/marketing/v1/voucherly-marketing.js` too |
 
 Voucherly.js receives backward-compatible updates on the same path, without any change to your integration or to this package. An incompatible change ships on a new path (`/embed/v2/`) together with a new major of this package that loads it, and the previous path keeps working.
 
@@ -55,6 +75,7 @@ Voucherly.js receives backward-compatible updates on the same path, without any 
 
 - [Voucherly Components guide](https://docs.voucherly.it/en/guides/online-payments/components/)
 - [Voucherly.js reference](https://docs.voucherly.it/en/guides/online-payments/components/reference/)
+- [Marketing plugin reference](https://docs.voucherly.it/en/guides/products/marketing/plugin/)
 
 ## Development
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0
+
+The Voucherly Marketing plugin.
+
+- A second entry point, `@voucherly/voucherly-js/marketing`, with `loadVoucherlyMarketing()`: it injects `https://js.voucherly.it/marketing/v1/voucherly-marketing.js` once and resolves with the `VoucherlyMarketing` global.
+- Types for `VoucherlyMarketing.init(publishableKey, { pages, locale, user })` and its instance: `page`, `consent`, `identify`, `values`, `cart`, `cartOpened`, `checkoutStarted`, `track`, `context`, `sessionId`, `on` and `destroy`.
+- Types for the `voucherly:*` events on `window`, among them `voucherly:add-to-cart`, `voucherly:set-quantity`, `voucherly:apply-coupon` and `voucherly:remove-coupon`, which the site answers with `detail.resolve(result)`.
+- A Content Security Policy needs `js.voucherly.it` in `script-src` and `api.voucherly.it` in `connect-src`.
+- `loadVoucherly()` is unchanged.
+
 ## 2.1.0
 
 The Payment Component in its final shape, and instalment messages.
