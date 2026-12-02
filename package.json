@@ -1,6 +1,6 @@
 {
   "name": "@voucherly/voucherly-js",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Loader and TypeScript types for Voucherly.js, the library that renders Voucherly Components on your checkout page, and for the Voucherly Marketing plugin",
   "type": "module",
   "sideEffects": false,

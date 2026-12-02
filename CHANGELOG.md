@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.1
+
+The Payment Component is drawn in your page instead of an iframe; the integration does not change.
+
+- `ReadyEvent.height` comes only from the Express Checkout Component, which stays in an iframe. The Payment Component takes its height in your page by itself, and `onResize` still reports it once it settles.
+- Your page's CSS does not reach the component, custom properties and the font size of your `html` included: `appearance.variables.fontSize` still scales the whole component.
+- `configure` merges `appearance.variables` key by key, as it does `paymentGateways`: a call that passes only `fontSize` keeps the `colorPrimary` set before, and an empty value goes back to the merchant's branding.
+- The Express Checkout Component no longer fails on a page where the customer has personal credit or a prepaid quota.
+- A Content Security Policy needs `js.voucherly.it` and `checkout.voucherly.it` in `script-src`, `checkout.voucherly.it` in `connect-src`, `frame-src` and `font-src`, and the hosts of the payment providers you use, whose SDKs now run in your page.
+
 ## 2.1.0
 
 The Payment Component in its final shape, instalment messages, and the Voucherly Marketing plugin.

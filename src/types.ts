@@ -46,7 +46,7 @@ export interface TransactionError {
 }
 
 export interface ReadyEvent {
-    /** Height of the component in pixels. The SDK has already applied it to the iframe. */
+    /** Height of the Express Checkout Component in pixels, already applied to its iframe. The Payment Component is drawn in your page and takes its height by itself. */
     height?: number;
     /** `true` when the component is reloading after the customer came back from a redirect-based payment method. */
     resumed?: boolean;
