@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.0
+
+- `paymentGateways.allowed` offers only what it names, so a shop can give each gateway its own row at checkout and mount the component for that row alone. An entry is a gateway `id` of `GET /v1/payment_gateways` (`STRIPE`), one of its modalities (`STRIPE:cards`, by the `code` of `include=Methods`), or a type (`MealVoucher` for one row with every meal voucher). The limit holds after a part is paid too, so the customer pays the rest from another row of your checkout. `configure` changes it on the same payment, and `null` lifts it. A component limited to one row opens it.
+- `layout.header` drops the name, logo and fold of the only row or group left, for a shop whose own checkout row names it. `auto`, the default, does it when `paymentGateways.allowed` leaves one row or only the meal vouchers.
+- `Voucherly.getMealVoucherSummary()`, and `mealVoucherSummary` of the ready event, give how much the meal vouchers can still pay, to show it in your own row.
+- `locked` reaches the Google Pay and Apple Pay buttons of the Payment Component too.
+- The saved payment methods move under `paymentGateways.savedPaymentMethods`, with what the component offers: `remove`, which was `savedPaymentMethods.remove`, and two new keys, each `"auto" | "never"`. The old top-level `savedPaymentMethods` is no longer read.
+  - `show: "never"` leaves the saved methods out, for a checkout that lists them itself and pays the chosen one with `Voucherly.submit({ customerPaymentMethodId })`.
+  - `save: "never"` hides the offer to save a new card or account, for a guest your site will not recognise next time.
+- `onWalletClick` and `onWalletConfirm`, for a Google Pay or Apple Pay button in place of your own place-order button. `onWalletClick` checks your form before the wallet's sheet opens, within a second; `onWalletConfirm` creates your order once the customer approved, before anything is charged, and a rejection charges nothing and shows its message in the sheet.
+- `Voucherly.submit({ customerPaymentMethodId })` pays the component's payment with a saved method the customer chose in your own checkout, such as the saved cards of your platform listed above the payment methods. The component must be mounted, even hidden; a card whose bank asks for 3D Secure is declined and reported through `onPaymentError`.
+
 ## 2.1.1
 
 The Payment Component is drawn in your page instead of an iframe; the integration does not change.

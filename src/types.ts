@@ -50,6 +50,18 @@ export interface ReadyEvent {
     height?: number;
     /** `true` when the component is reloading after the customer came back from a redirect-based payment method. */
     resumed?: boolean;
+    /** The Payment Component's, as `Voucherly.getMealVoucherSummary()` returns it. */
+    mealVoucherSummary?: MealVoucherSummary | null;
+}
+
+/** How much the meal vouchers can still pay, as the header of their group in the Payment Component says it. */
+export interface MealVoucherSummary {
+    /** In cents. */
+    payableAmount: number;
+    /** Already paid with meal vouchers, in cents. */
+    paidAmount: number;
+    /** The sentence the component shows, in Italian, such as `Puoi pagare fino a 12,50 €. Hai già pagato 5,00 €.`. */
+    text: string;
 }
 
 export interface PaymentCompleteEvent {
@@ -114,6 +126,17 @@ export interface VoucherlyInitOptions {
     onLockedAttempt?: (event: LockedAttemptEvent) => void;
     /** Called when the customer approves Google Pay or Apple Pay in the wallet's own sheet, and again if that payment ends without leaving the page. Let your own pay button wait with it. */
     onProcessing?: (event: ProcessingEvent) => void;
+    /** For a Google Pay or Apple Pay button that stands in for your own place-order button. Called when the customer taps it, before the wallet's sheet opens: return `true`, or a promise of it, within a second to open the sheet. `false`, a rejection or no answer in time keeps it closed. Check your form here, without a server round trip. */
+    onWalletClick?: (event: WalletEvent) => boolean | Promise<boolean>;
+    /** Called once the customer approved in the wallet's sheet, before anything is charged: create your order and resolve. Reject with an `Error` and nothing is charged: the sheet shows its message. Apple Pay closes the sheet; Google Pay keeps it open, and a new attempt from it calls `onWalletConfirm` again, so creating the order must be safe to repeat. Resolve within 20 seconds. */
+    onWalletConfirm?: (event: WalletEvent) => void | Promise<void>;
+}
+
+export interface WalletEvent {
+    /** `GPAY` and `APLPAY` for Voucherly's own wallets, the gateway id when a payment provider draws them, such as `STRIPE`. */
+    paymentGatewayId: string;
+    /** Missing when the provider does not say which wallet the customer chose. */
+    wallet?: "googlePay" | "applePay";
 }
 
 export interface LockedAttemptEvent {
@@ -131,6 +154,15 @@ export type SubmitStatus = "done" | "no_method" | "locked" | "unanswered";
 
 export interface SubmitResult {
     status: SubmitStatus;
+}
+
+export interface SubmitOptions {
+    /**
+     * A saved method the customer chose in your own checkout, as `GET /v1/customers/{id}/payment_methods` lists it: the component pays its payment with it, even when `paymentGateways.allowed` leaves the method's row out.
+     * The component must be mounted, hidden or not, and its payment's customer must see that method there; otherwise the status is `no_method`. Not available in popup mode, where the status is `unanswered`.
+     * The card is charged without the customer in front of it: a bank that asks for 3D Secure declines, `onPaymentError` reports it, and the customer chooses another method.
+     */
+    customerPaymentMethodId?: string;
 }
 
 /** The Payment Component opened in a popup by `Voucherly.submit()`: your page is never left, and the outcome is read from Voucherly while the popup is open. */
@@ -188,11 +220,27 @@ export interface VoucherlyCustomGateways {
 export interface PaymentGatewaysOptions<TVoucherly extends VoucherlyCustomGateways = VoucherlyCustomGateways> {
     wallets?: WalletGateways;
     voucherlyCustoms?: TVoucherly;
+    /** Offers only what it names, also for what remains after a part is paid. An entry is the `id` of a gateway of `GET /v1/payment_gateways` with all its modalities (`STRIPE`, `FAKEVOU`), one of its modalities by the `code` that `include=Methods` returns (`STRIPE:cards`, `SATISPY:digital`), or a type, which takes every row of that type (`MealVoucher`). `null` lifts the limit. A component limited to one row opens it. */
+    allowed?: string[] | null;
 }
 
 export interface PaymentComponentVoucherlyCustomGateways extends VoucherlyCustomGateways {
     /** The merchant's manual payment methods, such as cash at the counter. */
     manual?: Visibility;
+}
+
+/** The customer's saved payment methods. Every one is `auto` by default. */
+export interface SavedPaymentMethodsOptions {
+    /** The group of saved methods. `never` leaves it out, for a checkout that lists them itself: `Voucherly.submit({ customerPaymentMethodId })` still pays the one chosen there. */
+    show?: Visibility;
+    /** `auto` lets the customer remove a saved payment method from the list. */
+    remove?: Visibility;
+    /** `auto` offers the customer to save a new card or account for next time. `never` hides the offer: use it for a guest, whose Payment carries no `customerId` your site keeps, so the saved method would never come back to them. Read when a method's form opens. */
+    save?: Visibility;
+}
+
+export interface PaymentComponentGatewaysOptions extends PaymentGatewaysOptions<PaymentComponentVoucherlyCustomGateways> {
+    savedPaymentMethods?: SavedPaymentMethodsOptions;
 }
 
 /** `auto` lets Voucherly choose the layout; today it is `list`. */
@@ -203,6 +251,8 @@ export interface PaymentComponentLayout {
     type?: PaymentComponentLayoutType;
     /** The radio of every row. `auto` and `always` show it, `if_multiple` only when the component offers more than one method. Defaults to `auto`. */
     radios?: "auto" | "always" | "never" | "if_multiple";
+    /** The name, logo and fold of the only row or group left, for a shop whose own row names it already. `auto` drops them when `paymentGateways.allowed` leaves one row, or only the meal vouchers, which keep their rows and lose the fold of their group. `never` drops them whenever that is all that is left, `always` keeps them. Defaults to `auto`. */
+    header?: "auto" | "always" | "never";
     /** Where a gateway's logo goes in its row: `start` right after the radio, `end` at the end. Defaults to `end`. */
     paymentGatewayLogoPosition?: "start" | "end";
     /** How many of the other methods show before the row that opens the rest. `0` shows them all. Defaults to `4`. */
@@ -212,17 +262,13 @@ export interface PaymentComponentLayout {
 export interface PaymentComponentOptions {
     appearance?: Appearance;
     /** With the Express Checkout Component on the same page, Apple Pay and Google Pay stay in the Express, and so do personal credit and prepaid quota when the Express shows them. */
-    paymentGateways?: PaymentGatewaysOptions<PaymentComponentVoucherlyCustomGateways>;
+    paymentGateways?: PaymentComponentGatewaysOptions;
     /** Read when the component is mounted: to change it, mount the component again. Defaults to `auto`. */
     layout?: PaymentComponentLayoutType | PaymentComponentLayout;
     /** Hide the pay button to submit from your own page with `Voucherly.submit()`. Defaults to `true`. */
     showSubmitButton?: boolean;
     /** `auto` lets the customer top up personal credit when the merchant allows it. Defaults to `auto`. */
     walletTopUp?: Visibility;
-    savedPaymentMethods?: {
-        /** `auto` lets the customer remove a saved payment method from the list. Defaults to `auto`. */
-        remove?: Visibility;
-    };
     /** While `true`, no payment starts from the component, wallets included, and `onLockedAttempt` is called instead. Keep it current with `configure({ locked })`, for example until the customer accepts your terms. Defaults to `false`. */
     locked?: boolean;
 }
@@ -282,7 +328,9 @@ export interface VoucherlyStatic {
      * In popup mode it opens the popup, so call it from a user gesture such as the click handler of your pay button, or the browser blocks it.
      * The promise settles when the component has handled the submission, so your button can show it is busy until then.
      */
-    submit(): Promise<SubmitResult>;
+    submit(options?: SubmitOptions): Promise<SubmitResult>;
+    /** How much the meal vouchers can still pay on the Payment Component's payment, to write it in your own row when `layout.header` drops the group's header. `null` before the component is ready, or when the payment has no meal-voucher share. */
+    getMealVoucherSummary(): MealVoucherSummary | null;
     /** Removes both components. */
     destroy(): void;
     destroyComponent(name: ComponentName): void;
