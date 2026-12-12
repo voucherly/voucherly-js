@@ -210,10 +210,21 @@ export interface WalletGateways {
     googlePay?: Visibility;
 }
 
+/** A gateway of Voucherly's own. `show` is `auto` by default, which shows it when the merchant has it; `never` leaves it out. */
+export interface VoucherlyCustomGateway {
+    show?: Visibility;
+}
+
+/** The customer's personal credit, the gateway `WALLET`. */
+export interface VoucherlyWalletGateway extends VoucherlyCustomGateway {
+    /** `auto` lets the customer top up the credit when the merchant allows it; read by the Payment Component only, since the Express offers only to spend. `show: 'never'` takes the top-up away too. Defaults to `auto`. */
+    topUp?: Visibility;
+}
+
 /** The customer's personal credit and prepaid quota on Voucherly. */
 export interface VoucherlyCustomGateways {
-    wallet?: Visibility;
-    prepaid?: Visibility;
+    wallet?: VoucherlyWalletGateway;
+    prepaid?: VoucherlyCustomGateway;
 }
 
 /** Which gateways a component offers. Every one is `auto` by default, which shows it when the merchant has it; `never` leaves it out. */
@@ -226,7 +237,7 @@ export interface PaymentGatewaysOptions<TVoucherly extends VoucherlyCustomGatewa
 
 export interface PaymentComponentVoucherlyCustomGateways extends VoucherlyCustomGateways {
     /** The merchant's manual payment methods, such as cash at the counter. */
-    manual?: Visibility;
+    manual?: VoucherlyCustomGateway;
 }
 
 /** The customer's saved payment methods. Every one is `auto` by default. */
@@ -267,8 +278,6 @@ export interface PaymentComponentOptions {
     layout?: PaymentComponentLayoutType | PaymentComponentLayout;
     /** Hide the pay button to submit from your own page with `Voucherly.submit()`. Defaults to `true`. */
     showSubmitButton?: boolean;
-    /** `auto` lets the customer top up personal credit when the merchant allows it. Defaults to `auto`. */
-    walletTopUp?: Visibility;
     /** While `true`, no payment starts from the component, wallets included, and `onLockedAttempt` is called instead. Keep it current with `configure({ locked })`, for example until the customer accepts your terms. Defaults to `false`. */
     locked?: boolean;
 }
@@ -310,7 +319,7 @@ export interface PaymentMessages {
 
 export interface VoucherlyStatic {
     /**
-     * Shows the official message of each instalment gateway the merchant has active — PayPal Pay Later, Klarna, Scalapay — one under the other.
+     * Shows the official message of each instalment gateway the merchant has active — PayPal Pay Later, Klarna, Scalapay, HeyLight, Floa — one under the other, and for Younited Pay, which has no official message, a box Voucherly draws with Younited's figures.
      * The text is the provider's own. Nothing is drawn, and no provider script is loaded, for a gateway the merchant lacks or an amount outside its range.
      */
     paymentMessages(options: PaymentMessagesOptions): PaymentMessages;
