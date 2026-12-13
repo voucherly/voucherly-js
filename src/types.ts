@@ -132,6 +132,16 @@ export interface VoucherlyInitOptions {
     onWalletConfirm?: (event: WalletEvent) => void | Promise<void>;
 }
 
+export interface CanMakePaymentOptions {
+    /** Publishable key of your merchant account, `pk_live_…` or `pk_sand_…`. Never a secret key. */
+    publicKey: string;
+}
+
+export interface CanMakePaymentResult {
+    applePay: boolean;
+    googlePay: boolean;
+}
+
 export interface WalletEvent {
     /** `GPAY` and `APLPAY` for Voucherly's own wallets, the gateway id when a payment provider draws them, such as `STRIPE`. */
     paymentGatewayId: string;
@@ -329,6 +339,12 @@ export interface VoucherlyStatic {
     init(options: VoucherlyPopupInitOptions): void;
     /** Renders the Express Checkout Component. */
     initExpress(options: VoucherlyInitOptions, componentOptions?: ExpressComponentOptions): void;
+    /**
+     * Which wallets this browser can pay with, asked before any payment exists, to show your own Google Pay or Apple Pay row only where it works.
+     * It asks the device, not your account: list your rows from `GET /v1/payment_gateways` first. A row that offers both, such as a payment provider's express, works when either is `true`.
+     * Every call on the page shares one check. Both wallets are `false` when the check does not answer within 5 seconds; the promise rejects only on a missing or invalid `publicKey`.
+     */
+    canMakePayment(options: CanMakePaymentOptions): Promise<CanMakePaymentResult>;
     /** Sends new component options to one component, or to both when the name is omitted. */
     configure(name: ComponentName, options: PaymentComponentOptions | ExpressComponentOptions): void;
     configure(options: PaymentComponentOptions | ExpressComponentOptions): void;

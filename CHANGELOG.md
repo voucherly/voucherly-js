@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.3.0
+
+- `Voucherly.canMakePayment({ publicKey })` tells which wallets this browser can pay with, as `{ applePay, googlePay }`, before any payment exists. A shop calls it to show its own Google Pay or Apple Pay row only where it works, for example from `canMakePayment` of a WooCommerce Blocks payment method. Both are `false` when the check does not answer within 5 seconds.
 ## 2.2.0
 
 - `paymentGateways.allowed` offers only what it names, so a shop can give each gateway its own row at checkout and mount the component for that row alone. An entry is a gateway `id` of `GET /v1/payment_gateways` (`STRIPE`), one of its modalities (`STRIPE:cards`, by the `code` of `include=Methods`), or a type (`MealVoucher` for one row with every meal voucher). The limit holds after a part is paid too, so the customer pays the rest from another row of your checkout. `configure` changes it on the same payment, and `null` lifts it. A component limited to one row opens it.
