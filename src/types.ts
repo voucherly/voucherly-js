@@ -152,6 +152,47 @@ export interface WalletEvent {
 export interface LockedAttemptEvent {
     /** The payment method the customer tried, when there is one. */
     paymentGatewayId?: string;
+    /** `fiscalDocuments` when the fiscal documents element stopped the payment: the element already brought the customer to what is missing. Missing when only your own `locked` stopped it. */
+    blockedBy?: "fiscalDocuments";
+}
+
+/** What the fiscal documents element still needs before a payment can start: the receipt's email, the billing data of the invoice, or nothing. */
+export type FiscalDocumentsBlocker = "receipt_email" | "invoice" | "none";
+
+export interface FiscalDocumentsReadyEvent {
+    blocker: FiscalDocumentsBlocker;
+    /** `true` when nothing stops the payment. */
+    complete: boolean;
+    /** `true` when the element has nothing to ask, because the merchant issues neither receipt nor invoice on this payment: you can hide its container. */
+    empty: boolean;
+}
+
+export interface FiscalDocumentsChangeEvent {
+    blocker: FiscalDocumentsBlocker;
+    complete: boolean;
+}
+
+export interface FiscalDocumentsErrorEvent {
+    code: string;
+}
+
+export interface VoucherlyFiscalDocumentsOptions {
+    /** Publishable key of your merchant account, `pk_live_…` or `pk_sand_…`. Never a secret key. */
+    publicKey: string;
+    /** Id of the Payment the Payment Component pays, `pay_…`. */
+    paymentId: string;
+    /** Id of the DOM element the element is rendered into, usually above the Payment Component. */
+    containerId: string;
+    onReady?: (event: FiscalDocumentsReadyEvent) => void;
+    /** Called when what stops the payment changes, for example once the customer saves the billing data. */
+    onChange?: (event: FiscalDocumentsChangeEvent) => void;
+    onResize?: (height: number) => void;
+    /** Called when the element cannot be drawn: it then stops no payment, and Voucherly still declines a payment whose invoice lacks its data. */
+    onError?: (event: FiscalDocumentsErrorEvent) => void;
+}
+
+export interface FiscalDocumentsComponentOptions {
+    appearance?: Appearance;
 }
 
 export interface ProcessingEvent {
@@ -340,6 +381,12 @@ export interface VoucherlyStatic {
     /** Renders the Express Checkout Component. */
     initExpress(options: VoucherlyInitOptions, componentOptions?: ExpressComponentOptions): void;
     /**
+     * Renders the fiscal documents element: the receipt's email and the invoice request of the payment, as the merchant set them in Voucherly, with the `billingDetails` you sent already in the fields for the customer to correct.
+     * While the merchant requires something the payment lacks, such as the billing data of an invoice asked for every payment, no payment of the page starts: the Payment Component and the Express stay locked, wallets included, `onLockedAttempt` reports `blockedBy: "fiscalDocuments"`, and `submit()` answers `locked`. Saving unlocks them without reloading your page.
+     * Until it is drawn it stops the payments too. It draws nothing, and stops nothing, when the merchant issues neither receipt nor invoice.
+     */
+    initFiscalDocuments(options: VoucherlyFiscalDocumentsOptions, componentOptions?: FiscalDocumentsComponentOptions): void;
+    /**
      * Which wallets this browser can pay with, asked before any payment exists, to show your own Google Pay or Apple Pay row only where it works.
      * It asks the device, not your account: list your rows from `GET /v1/payment_gateways` first. A row that offers both, such as a payment provider's express, works when either is `true`.
      * Every call on the page shares one check. Both wallets are `false` when the check does not answer within 5 seconds; the promise rejects only on a missing or invalid `publicKey`.
@@ -356,9 +403,9 @@ export interface VoucherlyStatic {
     submit(options?: SubmitOptions): Promise<SubmitResult>;
     /** How much the meal vouchers can still pay on the Payment Component's payment, to write it in your own row when `layout.header` drops the group's header. `null` before the component is ready, or when the payment has no meal-voucher share. */
     getMealVoucherSummary(): MealVoucherSummary | null;
-    /** Removes both components. */
+    /** Removes every component, the fiscal documents element included. */
     destroy(): void;
-    destroyComponent(name: ComponentName): void;
+    destroyComponent(name: ComponentName | "fiscalDocuments"): void;
 }
 
 declare global {
