@@ -46,8 +46,10 @@ export interface TransactionError {
 }
 
 export interface ReadyEvent {
-    /** Height of the Express Checkout Component in pixels, already applied to its iframe. The Payment Component is drawn in your page and takes its height by itself. */
+    /** Height of the Express Checkout Component in pixels once its buttons are drawn, already applied to its iframe; later changes come through `onResize`. The Payment Component is drawn in your page and takes its height by itself. */
     height?: number;
+    /** Express Checkout Component only: `true` when it has nothing to show on this device, such as Apple Pay alone in Chrome or a payment provider's express that draws no button. Its iframe is then 0px tall. */
+    empty?: boolean;
     /** `true` when the component is reloading after the customer came back from a redirect-based payment method. */
     resumed?: boolean;
     /** The Payment Component's, as `Voucherly.getMealVoucherSummary()` returns it. */
@@ -389,6 +391,7 @@ export interface VoucherlyStatic {
     /**
      * Which wallets this browser can pay with, asked before any payment exists, to show your own Google Pay or Apple Pay row only where it works.
      * It asks the device, not your account: list your rows from `GET /v1/payment_gateways` first. A row that offers both, such as a payment provider's express, works when either is `true`.
+     * A payment provider's express also asks the provider's own SDK, which weighs your account with the provider too, so it can still draw nothing where this answers `true`: the Express's `onReady` reports it with `empty: true`.
      * Every call on the page shares one check. Both wallets are `false` when the check does not answer within 5 seconds; the promise rejects only on a missing or invalid `publicKey`.
      */
     canMakePayment(options: CanMakePaymentOptions): Promise<CanMakePaymentResult>;

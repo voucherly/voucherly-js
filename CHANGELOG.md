@@ -4,6 +4,7 @@
 
 - `Voucherly.canMakePayment({ publicKey })` tells which wallets this browser can pay with, as `{ applePay, googlePay }`, before any payment exists. A shop calls it to show its own Google Pay or Apple Pay row only where it works, for example from `canMakePayment` of a WooCommerce Blocks payment method. Both are `false` when the check does not answer within 5 seconds.
 - `Voucherly.initFiscalDocuments(options, { appearance })` renders the fiscal documents element: the receipt's email and the invoice request of the payment, as the merchant set them in Voucherly, with the `billingDetails` you sent already in the fields for the customer to correct. While the merchant requires something the payment lacks, the Payment Component and the Express stay locked, wallets included, `submit()` answers `locked`, and `onLockedAttempt` reports `blockedBy: "fiscalDocuments"`; saving unlocks them without reloading your page. `onReady({ blocker, complete, empty })` and `onChange({ blocker, complete })` tell your page what is still missing.
+- The Express Checkout Component calls `onReady({ height, empty })` once its buttons are drawn, with their real height, instead of as soon as it loads. `empty: true` says it has nothing to show on this device, and its iframe then takes 0px: `onResize(0)` resizes the iframe too.
 
 ## 2.2.0
 
