@@ -128,6 +128,8 @@ export interface VoucherlyInitOptions {
     onLockedAttempt?: (event: LockedAttemptEvent) => void;
     /** Called when the customer approves Google Pay or Apple Pay in the wallet's own sheet, and again if that payment ends without leaving the page. Let your own pay button wait with it. */
     onProcessing?: (event: ProcessingEvent) => void;
+    /** Called when the customer chooses a method, and with `null` ids when none is chosen. While `ownButton` is `true` the component shows the provider's own pay button for it, such as PayPal's: hide your pay button meanwhile, the customer pays from that one. */
+    onMethodChange?: (event: MethodChangeEvent) => void;
     /** For a Google Pay or Apple Pay button that stands in for your own place-order button. Called when the customer taps it, before the wallet's sheet opens: return `true`, or a promise of it, within a second to open the sheet. `false`, a rejection or no answer in time keeps it closed. Check your form here, without a server round trip. */
     onWalletClick?: (event: WalletEvent) => boolean | Promise<boolean>;
     /** Called once the customer approved in the wallet's sheet, before anything is charged: create your order and resolve. Reject with an `Error` and nothing is charged: the sheet shows its message. Apple Pay closes the sheet; Google Pay keeps it open, and a new attempt from it calls `onWalletConfirm` again, so creating the order must be safe to repeat. Resolve within 20 seconds. */
@@ -200,6 +202,15 @@ export interface FiscalDocumentsComponentOptions {
 export interface ProcessingEvent {
     /** `true` while the approved wallet payment goes on, `false` once it ends on the page, as after an error. A payment that leaves the page sends no `false`. */
     processing: boolean;
+}
+
+export interface MethodChangeEvent {
+    /** The chosen method's gateway, as in `GET /v1/payment_gateways`; `null` when none is chosen. */
+    paymentGatewayId: string | null;
+    /** The chosen modality, as the `code` of `include=Methods`, such as `paylater`; `null` for a gateway with one modality or none chosen. */
+    paymentGatewayMethodCode: string | null;
+    /** `true` while the component shows the provider's own pay button for the chosen method. */
+    ownButton: boolean;
 }
 
 /** `done` once the attempt is over, whatever its outcome: the callbacks report it. `no_method` when no method is chosen, `locked` while the component is locked, `unanswered` when the component did not answer. */
@@ -331,6 +342,8 @@ export interface PaymentComponentOptions {
     layout?: PaymentComponentLayoutType | PaymentComponentLayout;
     /** Hide the pay button to submit from your own page with `Voucherly.submit()`. Defaults to `true`. */
     showSubmitButton?: boolean;
+    /** Show the provider's own pay button, such as PayPal's, in place of the pay button for its method. Defaults to `showSubmitButton`. With `showSubmitButton: false` and this `true`, hide your own pay button while `onMethodChange` says `ownButton`. */
+    showProviderButtons?: boolean;
     /** While `true`, no payment starts from the component, wallets included, and `onLockedAttempt` is called instead. Keep it current with `configure({ locked })`, for example until the customer accepts your terms. Defaults to `false`. */
     locked?: boolean;
 }
